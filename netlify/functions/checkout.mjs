@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { randomInt } from "node:crypto";
 
 // Creates a Stripe Checkout for a shelf configured in the ShapeDiver App Builder.
 // The price comes from the App Builder "Add to cart" action in the browser, so it
@@ -13,6 +14,12 @@ const SHIPPING_COUNTRIES = ["GB"];
 
 const MIN_PRICE = Number(process.env.MIN_PRICE ?? 50);
 const MAX_PRICE = Number(process.env.MAX_PRICE ?? 5000);
+
+// Order numbers like HD-7K2M9QXA, without look-alike characters (0/O, 1/I)
+const ORDER_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const newOrderNumber = () =>
+  "HD-" +
+  Array.from({ length: 8 }, () => ORDER_ALPHABET[randomInt(ORDER_ALPHABET.length)]).join("");
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), {
@@ -39,11 +46,18 @@ export default async (req) => {
     const origin = new URL(req.url).origin;
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
+    const orderNumber = newOrderNumber();
     const checkUrl = `${CONFIGURATOR_URL}&modelStateId=${modelStateId}`;
+    const details = typeof description === "string" ? description.slice(0, 300) : "";
     const metadata = {
+      orderNumber,
+      // Change this on the payment in the Stripe Dashboard to update what the
+      // customer sees on the "Track order" page (see netlify/functions/order.mjs)
+      orderStatus: "received",
       modelStateId,
       quotedPrice: price.toFixed(2),
       checkConfiguration: checkUrl,
+      ...(details && { description: details }),
     };
 
     const checkout = await stripe.checkout.sessions.create({
@@ -57,9 +71,7 @@ export default async (req) => {
             unit_amount: Math.round(price * 100),
             product_data: {
               name: PRODUCT_NAME,
-              description:
-                (typeof description === "string" && description.slice(0, 300)) ||
-                `Configuration ${modelStateId}`,
+              description: details || `Configuration ${modelStateId}`,
               ...(typeof imageUrl === "string" &&
                 imageUrl.startsWith("https://") && { images: [imageUrl] }),
             },
@@ -68,8 +80,13 @@ export default async (req) => {
       ],
       shipping_address_collection: { allowed_countries: SHIPPING_COUNTRIES },
       phone_number_collection: { enabled: true },
+      custom_text: {
+        submit: {
+          message: `Your order number is ${orderNumber}. You can track your order at ${new URL(origin).host}/orders with this number and your email.`,
+        },
+      },
       metadata,
-      payment_intent_data: { metadata },
+      payment_intent_data: { metadata, description: `${orderNumber} · ${PRODUCT_NAME}` },
       success_url: `${origin}/order/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/`,
     });

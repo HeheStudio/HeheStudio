@@ -6,6 +6,7 @@ import Product from "./components/Product";
 import About from "./components/About";
 import Contact from "./components/Contact";
 import OrderSuccess from "./components/OrderSuccess";
+import TrackOrder from "./components/TrackOrder";
 
 import { Routes, Route } from "react-router-dom";
 
@@ -20,6 +21,7 @@ const App = () => {
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/order/success" element={<OrderSuccess />} />
+          <Route path="/orders" element={<TrackOrder />} />
         </Routes>
       </main>
       <Footer />

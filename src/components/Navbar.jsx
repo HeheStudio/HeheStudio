@@ -15,6 +15,7 @@ const Navbar = () => {
       {/* Links */}
       <div className="flex gap-6 text-lg text-ink">
         <Link to="/" className="hover:text-rust">Shop</Link>
+        <Link to="/orders" className="hover:text-rust">Track order</Link>
         <Link to="/about" className="hover:text-rust">About</Link>
         <Link to="/contact" className="hover:text-rust">Contact</Link>
       </div>
