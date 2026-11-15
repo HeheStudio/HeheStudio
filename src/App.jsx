@@ -8,13 +8,18 @@ import Contact from "./components/Contact";
 import OrderSuccess from "./components/OrderSuccess";
 import TrackOrder from "./components/TrackOrder";
 
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useMatch } from "react-router-dom";
 
 const App = () => {
+  // On product pages the header and configurator fill exactly one screen,
+  // so the whole configurator is visible without scrolling
+  const fullScreen = useMatch("/products/:productId");
+
   return (
     <div className="flex flex-col min-h-screen">
+      <div className={fullScreen ? "flex flex-col h-dvh" : "contents"}>
       <Navbar />
-      <main className="flex-grow">
+      <main className={fullScreen ? "flex-1 min-h-0" : "flex-grow"}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/products/:productId" element={<Product />} />
@@ -24,6 +29,7 @@ const App = () => {
           <Route path="/orders" element={<TrackOrder />} />
         </Routes>
       </main>
+      </div>
       <Footer />
     </div>
   );

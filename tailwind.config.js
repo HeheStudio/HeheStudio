@@ -12,7 +12,7 @@ export default {
       colors: {
         ink: "#3b2212",
         rust: "#a33a22",
-        cream: "#f4eee3",
+        cream: "#efe5d3",
       },
     },
   },

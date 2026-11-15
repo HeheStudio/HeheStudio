@@ -18,10 +18,11 @@ const Product = () => {
   }
 
   return (
-    <div className="px-4 md:px-9 pb-16">
-      <h1 className="text-3xl md:text-4xl text-ink font-semibold mb-2">{product.title}</h1>
-      <p className="opacity-70 leading-relaxed max-w-3xl mb-6">{product.summary}</p>
-      <div className="h-[85vh] min-h-[640px] bg-gray-100 rounded-md overflow-hidden">
+    // Fills the space below the header; the configurator takes whatever is left
+    <div className="h-full flex flex-col px-4 md:px-9 pb-4">
+      <h1 className="text-2xl md:text-3xl text-ink font-semibold mb-1">{product.title}</h1>
+      <p className="opacity-70 leading-relaxed max-w-3xl mb-3">{product.summary}</p>
+      <div className="flex-1 min-h-[500px] bg-gray-100 rounded-md overflow-hidden">
         <ShapeDiverAppIframe
           src={product.shapediverApp.My_App_URL}
           checkout={product.shapediverApp.checkout}

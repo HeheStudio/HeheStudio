@@ -40,7 +40,7 @@ const Home = () => {
         </p>
         <Link
           to={`/products/${productsData[0].id}`}
-          className="inline-block bg-rust text-white font-semibold px-8 py-3 rounded-md transition duration-200 hover:bg-ink"
+          className="inline-block bg-cream text-ink border-2 border-ink font-semibold px-8 py-3 rounded-md transition duration-200 hover:bg-ink hover:text-cream"
         >
           Start designing
         </Link>
