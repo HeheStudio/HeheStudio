@@ -16,6 +16,9 @@ export const watchAppBuilderHealth = (iframe, { onHealthy, onFailed }) => {
   let done = false;
   let timer;
   let deadline;
+  // While App Builder is starting up it answers "No handler found". If that's
+  // all it ever says, it's a version that can't answer, and we never switch.
+  let onlyNoHandler = true;
 
   const finish = (callback) => {
     if (done) return;
@@ -29,16 +32,15 @@ export const watchAppBuilderHealth = (iframe, { onHealthy, onFailed }) => {
     postRobot
       .send(win, "plugin:CONNECTOR_GET_OUTPUT", { output: OUTPUT }, { domain, timeout: CHECK_EVERY_MSEC })
       .then(({ data }) => {
+        onlyNoHandler = false;
         if (data?.found) finish(onHealthy);
       })
       .catch((error) => {
-        // An App Builder version that can't answer this question: we can't
-        // tell whether the model works, so never switch because of it
-        if (/no handler/i.test(error?.message ?? "")) finish();
+        if (!/no handler/i.test(error?.message ?? "")) onlyNoHandler = false;
       });
 
   timer = setInterval(check, CHECK_EVERY_MSEC);
-  deadline = setTimeout(() => finish(onFailed), GIVE_UP_MSEC);
+  deadline = setTimeout(() => finish(onlyNoHandler ? undefined : onFailed), GIVE_UP_MSEC);
   check();
 
   return () => finish();
