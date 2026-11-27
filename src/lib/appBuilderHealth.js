@@ -7,7 +7,10 @@ import postRobot from "post-robot";
 
 const OUTPUT = "AppBuilder";
 const CHECK_EVERY_MSEC = 1000;
-// A slow first load can take a while, so only give up after this long
+// A model that is still opening also answers "no" for a few seconds, so only
+// switch once it has kept answering "no" for this long
+const SWITCH_AFTER_NO_MSEC = 8000;
+// If it never answers at all, give up after this long
 const GIVE_UP_MSEC = 45000;
 
 export const watchAppBuilderHealth = (iframe, { onHealthy, onFailed }) => {
@@ -16,6 +19,7 @@ export const watchAppBuilderHealth = (iframe, { onHealthy, onFailed }) => {
   let done = false;
   let timer;
   let deadline;
+  let firstNoAt = null;
   // While App Builder is starting up it answers "No handler found". If that's
   // all it ever says, it's a version that can't answer, and we never switch.
   let onlyNoHandler = true;
@@ -33,7 +37,10 @@ export const watchAppBuilderHealth = (iframe, { onHealthy, onFailed }) => {
       .send(win, "plugin:CONNECTOR_GET_OUTPUT", { output: OUTPUT }, { domain, timeout: CHECK_EVERY_MSEC })
       .then(({ data }) => {
         onlyNoHandler = false;
-        if (data?.found) finish(onHealthy);
+        if (data?.found) return finish(onHealthy);
+        // The configurator answered "no": the model isn't running
+        firstNoAt ??= Date.now();
+        if (Date.now() - firstNoAt >= SWITCH_AFTER_NO_MSEC) finish(onFailed);
       })
       .catch((error) => {
         if (!/no handler/i.test(error?.message ?? "")) onlyNoHandler = false;
