@@ -8,10 +8,10 @@ const productsData = [
             // One model for each week of the month:
             // days 1-7, 8-14, 15-21, and 22 to the end of the month
             Weekly_App_URLs: [
-                "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesignshelfcurrentdesigninfo2", // week 1
+                "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesignshelfcurrentdesigninfo", // week 1
                 "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesignshelfcurrentdesigninfo2", // week 2
-                "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesignshelfcurrentdesigninfo2", // week 3
-                "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesignshelfcurrentdesigninfo2", // week 4
+                "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesignshelfcurrentdesigninfo3", // week 3
+                "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesignshelfcurrentdesigninfo4", // week 4
             ],
             modelName: "260323 HEHE Custom Shelf",
             checkout: true, // "Add to cart" in the App Builder opens Stripe checkout
