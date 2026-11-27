@@ -6,6 +6,10 @@ const productsData = [
         mainImage: "/HEHE-Custom-Shelf.png",
         shapediverApp: {
             My_App_URL: "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesignshelfcurrentdesigninfo",
+            // Tried in order if the model above doesn't load (e.g. out of credits)
+            Backup_App_URLs: [
+                // "https://appbuilder.shapediver.com/v1/main/latest/?slug=...",
+            ],
             modelName: "260323 HEHE Custom Shelf",
             checkout: true, // "Add to cart" in the App Builder opens Stripe checkout
         },

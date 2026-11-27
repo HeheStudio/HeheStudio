@@ -9,11 +9,22 @@ const PEER_NAME = "app";
 const RETRY_MSEC = 100;
 const GIVE_UP_MSEC = 20000;
 
-const startCheckout = async ({ modelStateId, price, description, modelStateImageUrl }) => {
+// configuratorUrl is the App Builder address the customer used, so the order's
+// "check configuration" link opens the right model
+const startCheckout = async (
+  { modelStateId, price, description, modelStateImageUrl },
+  configuratorUrl,
+) => {
   const res = await fetch("/.netlify/functions/checkout", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ modelStateId, price, description, imageUrl: modelStateImageUrl }),
+    body: JSON.stringify({
+      modelStateId,
+      price,
+      description,
+      imageUrl: modelStateImageUrl,
+      configuratorUrl,
+    }),
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok || !body.url) throw new Error(body.error || "Checkout failed, please try again");
@@ -49,7 +60,7 @@ export const connectAppBuilderCheckout = (iframe) => {
   sendUntilAnswered(`${NAME}:HANDSHAKE`, undefined);
 
   // Requests App Builder can make to the host page
-  listen(`${PEER_NAME}:ADD_ITEM_TO_CART`, startCheckout);
+  listen(`${PEER_NAME}:ADD_ITEM_TO_CART`, (data) => startCheckout(data, iframe.src));
   listen(`${PEER_NAME}:GET_PARENT_PAGE_INFO`, () => ({ href: window.location.href }));
   listen(`${PEER_NAME}:GET_USER_PROFILE`, () => ({ id: "", email: "", name: "" }));
   listen(`${PEER_NAME}:CLOSE_CONFIGURATOR`, () => false);

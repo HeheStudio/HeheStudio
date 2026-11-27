@@ -7,8 +7,22 @@ import { randomInt } from "node:crypto";
 // "Check configuration" link saved on the payment before making the shelf.
 
 const PRODUCT_NAME = "HEHE Custom Shelf";
+// Used for the "check configuration" link when the browser doesn't say which
+// App Builder model the customer used
 const CONFIGURATOR_URL =
-  "https://appbuilder.shapediver.com/v1/main/latest/?slug=261025-shopify-4";
+  "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesignshelfcurrentdesigninfo";
+
+// The configurator address sent by the browser, if it's a ShapeDiver App Builder one
+const configuratorUrlFrom = (value) => {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.hostname !== "appbuilder.shapediver.com") return null;
+    url.searchParams.delete("modelStateId");
+    return url.toString();
+  } catch {
+    return null;
+  }
+};
 const CURRENCY = "gbp";
 const SHIPPING_COUNTRIES = ["GB"];
 
@@ -47,7 +61,8 @@ export default async (req) => {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
     const orderNumber = newOrderNumber();
-    const checkUrl = `${CONFIGURATOR_URL}&modelStateId=${modelStateId}`;
+    const checkUrl = new URL(configuratorUrlFrom(body.configuratorUrl) ?? CONFIGURATOR_URL);
+    checkUrl.searchParams.set("modelStateId", modelStateId);
     const details = typeof description === "string" ? description.slice(0, 300) : "";
     const metadata = {
       orderNumber,
@@ -56,7 +71,7 @@ export default async (req) => {
       orderStatus: "received",
       modelStateId,
       quotedPrice: price.toFixed(2),
-      checkConfiguration: checkUrl,
+      checkConfiguration: checkUrl.toString(),
       ...(details && { description: details }),
     };
 
