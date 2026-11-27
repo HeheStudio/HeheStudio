@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { connectAppBuilderCheckout } from "../lib/appBuilderCheckout";
-import { watchAppBuilderHealth } from "../lib/appBuilderHealth";
 
-// onFailed is called if the model doesn't load (e.g. out of ShapeDiver credits)
-const ShapeDiverAppIframe = ({src, onLoad, checkout, onFailed}) => {
+const ShapeDiverAppIframe = ({src, onLoad, checkout}) => {
     const iframeRef = useRef(null)
     const [loaded, setLoaded] = useState(false)
 
@@ -12,12 +10,6 @@ const ShapeDiverAppIframe = ({src, onLoad, checkout, onFailed}) => {
         if (!checkout || !loaded) return
         return connectAppBuilderCheckout(iframeRef.current)
     }, [checkout, loaded])
-
-    // Tell the page if the model never starts working
-    useEffect(() => {
-        if (!onFailed || !loaded) return
-        return watchAppBuilderHealth(iframeRef.current, { onFailed })
-    }, [onFailed, loaded])
 
     return (
     <div className="w-full h-full min-h-[500px] rounded-md overflow-hidden">
