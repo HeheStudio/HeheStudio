@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import productsData, { appUrlForThisWeek } from "./productsData";
+import productsData from "./productsData";
 import ShapeDiverAppIframe from "./ShapeDiverAppIframe";
 
 const Product = () => {
@@ -17,15 +17,13 @@ const Product = () => {
     );
   }
 
-  const appUrl = appUrlForThisWeek(product.shapediverApp.Weekly_App_URLs);
-
   return (
     // Fills the space below the header; the configurator takes whatever is left
     <div className="h-full flex flex-col px-4 md:px-9 pb-4">
       <h1 className="text-2xl md:text-3xl text-ink font-semibold mb-1">{product.title}</h1>
       <p className="opacity-70 leading-relaxed max-w-3xl mb-3">{product.summary}</p>
       <div className="flex-1 min-h-[500px] bg-gray-100 rounded-md overflow-hidden">
-        <ShapeDiverAppIframe src={appUrl} checkout={product.shapediverApp.checkout} />
+        <ShapeDiverAppIframe src={product.shapediverApp.App_URL} checkout={product.shapediverApp.checkout} />
       </div>
     </div>
   );

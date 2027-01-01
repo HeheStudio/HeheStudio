@@ -10,7 +10,7 @@ const PRODUCT_NAME = "HEHE Custom Shelf";
 // Used for the "check configuration" link when the browser doesn't say which
 // App Builder model the customer used
 const CONFIGURATOR_URL =
-  "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesignshelfcurrentdesigninfo";
+  "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesign-currentdesigninfo-custom-shelf";
 
 // The configurator address sent by the browser, if it's a ShapeDiver App Builder one
 const configuratorUrlFrom = (value) => {
