@@ -1,4 +1,5 @@
-const productsData = [
+// Also read by netlify/functions/checkout.mjs, so keep this file plain JavaScript
+const allProducts = [
     {
         id: "custom-shelf",
         title: "HEHE Custom Shelf",
@@ -16,8 +17,27 @@ const productsData = [
             modelName: "260323 HEHE Custom Shelf",
             checkout: true, // "Add to cart" in the App Builder opens Stripe checkout
         },
+        acceptOrders: true,
+    },
+    {
+        id: "floating-shelf",
+        title: "HEHE Floating Shelf",
+        summary: "A made-to-measure floating shelf with hidden wall fixings. Choose the length, depth, thickness and material in 3D.",
+        mainImage: "/HEHE-Floating-Shelf.png",
+        shapediverApp: {
+            // Paste the App Builder link here. The shelf stays off the site until there is one.
+            // A single link is used every week; add up to four to change model each week.
+            Weekly_App_URLs: [],
+            modelName: "270109 Floating Shelf",
+            checkout: true,
+        },
+        // The model still has test prices. Change to true once the prices are real.
+        acceptOrders: false,
     },
 ]
+
+// Products without an App Builder link are hidden
+const productsData = allProducts.filter((product) => product.shapediverApp.Weekly_App_URLs.length > 0)
 
 // Picks this week's model: week 1 = days 1-7, week 2 = days 8-14, and so on.
 // Days 29-31 count as week 4.

@@ -14,11 +14,13 @@ const GIVE_UP_MSEC = 20000;
 const startCheckout = async (
   { modelStateId, price, description, modelStateImageUrl },
   configuratorUrl,
+  productId,
 ) => {
   const res = await fetch("/.netlify/functions/checkout", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
+      productId,
       modelStateId,
       price,
       description,
@@ -33,7 +35,7 @@ const startCheckout = async (
   return { id: body.id, successMessage: "Taking you to secure checkout…" };
 };
 
-export const connectAppBuilderCheckout = (iframe) => {
+export const connectAppBuilderCheckout = (iframe, productId) => {
   const win = iframe.contentWindow;
   const domain = new URL(iframe.src).origin;
   const listeners = [];
@@ -60,7 +62,7 @@ export const connectAppBuilderCheckout = (iframe) => {
   sendUntilAnswered(`${NAME}:HANDSHAKE`, undefined);
 
   // Requests App Builder can make to the host page
-  listen(`${PEER_NAME}:ADD_ITEM_TO_CART`, (data) => startCheckout(data, iframe.src));
+  listen(`${PEER_NAME}:ADD_ITEM_TO_CART`, (data) => startCheckout(data, iframe.src, productId));
   listen(`${PEER_NAME}:GET_PARENT_PAGE_INFO`, () => ({ href: window.location.href }));
   listen(`${PEER_NAME}:GET_USER_PROFILE`, () => ({ id: "", email: "", name: "" }));
   listen(`${PEER_NAME}:CLOSE_CONFIGURATOR`, () => false);
