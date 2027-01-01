@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import productsData from "./productsData";
+import RotatingModel from "./RotatingModel";
 
 const steps = [
   { title: "Design", text: "Set the size, shelves and materials in the 3D configurator." },
@@ -13,11 +14,7 @@ const ProductCard = ({ product }) => {
       to={`/products/${product.id}`}
       className="group block border border-gray-200 rounded-md overflow-hidden transition duration-200 hover:border-ink"
     >
-      <img
-        src={product.mainImage}
-        alt={product.title}
-        className="w-full h-[320px] md:h-[420px] object-contain bg-white"
-      />
+      <RotatingModel model={product.homeModel} image={product.mainImage} alt={product.title} />
       <div className="p-6 border-t border-gray-200">
         <h3 className="text-2xl text-ink font-semibold mb-2">{product.title}</h3>
         <p className="opacity-70 leading-relaxed mb-4">{product.summary}</p>
@@ -33,10 +30,10 @@ const Home = () => {
       {/* Intro */}
       <section className="max-w-3xl mx-auto px-4 pt-10 pb-16 md:pt-16 md:pb-20 text-center">
         <h1 className="text-4xl md:text-6xl text-ink font-semibold leading-tight mb-6">
-          Design customisable shelves online
+          Order custom shelves
         </h1>
         <p className="text-lg md:text-xl opacity-70 leading-relaxed mb-8">
-          Made-to-measure shelving, designed by you. More furniture and products to come.
+          Made-to-measure, set by you.
         </p>
         <Link
           to={`/products/${productsData[0].id}`}

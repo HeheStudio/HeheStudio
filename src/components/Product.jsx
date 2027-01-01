@@ -22,9 +22,9 @@ const Product = () => {
     <div className="h-full flex flex-col px-4 md:px-9 pb-4">
       <h1 className="text-2xl md:text-3xl text-ink font-semibold mb-1">{product.title}</h1>
       <p className="opacity-70 leading-relaxed max-w-3xl mb-3">{product.summary}</p>
-      {!product.acceptOrders && (
+      {product.acceptOrders === "test" && (
         <p className="bg-cream rounded-md px-4 py-2 mb-3">
-          Online ordering for this product isn&rsquo;t open yet, and prices shown are examples.{" "}
+          This product is being tested. Prices are examples and no real orders are taken yet.{" "}
           <Link to="/contact" className="text-rust underline">Contact us</Link> if you&rsquo;re interested.
         </p>
       )}
