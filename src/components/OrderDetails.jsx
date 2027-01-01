@@ -8,13 +8,19 @@ const STEPS = [
   { key: "delivered", label: "Delivered", text: "Enjoy your new shelf!" },
 ];
 
+// Cutting files are emailed, so there is nothing to make or post
+const FILES_STEPS = [
+  { key: "received", label: "Order received", text: "We’ll email your cutting list and DXF files to you." },
+  { key: "delivered", label: "Files sent", text: "Please check your inbox, and your spam folder." },
+];
+
 const formatMoney = (amount, currency) =>
   new Intl.NumberFormat("en-GB", { style: "currency", currency: currency.toUpperCase() }).format(amount / 100);
 
 const formatDate = (time) =>
   new Date(time).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-const Progress = ({ status }) => {
+const Progress = ({ status, isFiles }) => {
   if (status === "pending") {
     return <p className="bg-cream rounded-md p-4">We haven’t received the payment for this order yet.</p>;
   }
@@ -26,10 +32,12 @@ const Progress = ({ status }) => {
     );
   }
 
-  const current = STEPS.findIndex((step) => step.key === status);
+  const steps = isFiles ? FILES_STEPS : STEPS;
+  // Files orders have no "being made" or "dispatched" step, so those show as received
+  const current = Math.max(steps.findIndex((step) => step.key === status), 0);
   return (
     <ol className="grid gap-4">
-      {STEPS.map((step, index) => {
+      {steps.map((step, index) => {
         const done = index <= current;
         return (
           <li key={step.key} className="flex gap-4">
@@ -66,7 +74,7 @@ const OrderDetails = ({ order }) => {
       </div>
 
       <div className="p-6 border-b border-gray-200 grid gap-4">
-        <Progress status={order.status} />
+        <Progress status={order.status} isFiles={order.isFiles} />
         {order.statusNote && <p className="bg-cream rounded-md p-4">{order.statusNote}</p>}
         {order.trackingUrl && (
           <a href={order.trackingUrl} target="_blank" rel="noreferrer" className="text-rust font-semibold hover:underline">

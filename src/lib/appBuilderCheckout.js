@@ -12,7 +12,7 @@ const GIVE_UP_MSEC = 20000;
 // configuratorUrl is the App Builder address the customer used, so the order's
 // "check configuration" link opens the right model
 const startCheckout = async (
-  { modelStateId, price, description, modelStateImageUrl },
+  { modelStateId, price, title, description, modelStateImageUrl },
   configuratorUrl,
   productId,
 ) => {
@@ -23,6 +23,7 @@ const startCheckout = async (
       productId,
       modelStateId,
       price,
+      title,
       description,
       imageUrl: modelStateImageUrl,
       configuratorUrl,

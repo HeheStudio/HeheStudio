@@ -9,6 +9,7 @@ import Stripe from "stripe";
 //   orderStatus  received | production | dispatched | delivered | cancelled
 //   statusNote   any message for the customer, e.g. "Expected delivery 3 Dec"
 //   trackingUrl  the courier's tracking link (https://...)
+// For cutting files orders, set orderStatus to delivered once the files are emailed.
 //
 // The Stripe key needs "Checkout Sessions: Read" and "PaymentIntents: Read".
 
@@ -55,6 +56,7 @@ const summarise = async (stripe, session, paymentIntent) => {
     status: paid ? normaliseStatus(meta.orderStatus) : "pending",
     statusNote: meta.statusNote ? meta.statusNote.slice(0, 500) : null,
     trackingUrl: httpsOnly(meta.trackingUrl),
+    isFiles: session.metadata?.orderType === "files",
     product: lines[0]?.description ?? PRODUCT_NAME,
     details: session.metadata?.description ?? null,
     quantity: lines[0]?.quantity ?? 1,

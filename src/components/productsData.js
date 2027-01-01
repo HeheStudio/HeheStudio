@@ -10,6 +10,9 @@ const productsData = [
             modelName: "260323 HEHE Custom Shelf",
             checkout: true, // "Add to cart" in the App Builder opens Stripe checkout
         },
+        // The "Cutting files" button in the model. Emailed by hand, nothing is posted.
+        // Keep the price the same as in the Grasshopper file, or the checkout refuses the order.
+        cuttingFilesPrice: 5,
         acceptOrders: true,
     },
     {
