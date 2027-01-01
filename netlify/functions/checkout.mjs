@@ -6,6 +6,10 @@ import productsData from "../../src/components/productsData.js";
 // The price comes from the App Builder "Add to cart" action in the browser, so it
 // is only checked against MIN_PRICE/MAX_PRICE here. Review each order with the
 // "Check configuration" link saved on the payment before making the shelf.
+//
+// The model's "Cutting files" button also lands here. Those orders have a fixed
+// price (cuttingFilesPrice in productsData.js) and nothing to deliver: open the
+// "Check configuration" link, export the files and email them to the customer.
 
 // The configurator address sent by the browser, if it's a ShapeDiver App Builder one
 const configuratorUrlFrom = (value) => {
@@ -18,6 +22,8 @@ const configuratorUrlFrom = (value) => {
     return null;
   }
 };
+// The title the cutting files button sends, e.g. "Shelving unit: cutting list and DXF drawing"
+const CUTTING_FILES_TITLE = /cutting list|dxf/i;
 const CURRENCY = "gbp";
 const SHIPPING_COUNTRIES = ["GB"];
 
@@ -52,8 +58,13 @@ export default async (req) => {
   if (typeof modelStateId !== "string" || !/^[\w-]{1,100}$/.test(modelStateId)) {
     return json(400, { error: "Missing or invalid configuration" });
   }
-  if (!(price >= MIN_PRICE && price <= MAX_PRICE)) {
-    console.error("Price outside allowed range", { modelStateId, price });
+
+  const isFiles = CUTTING_FILES_TITLE.test(typeof body.title === "string" ? body.title : "");
+  const priceAllowed = isFiles
+    ? price === product.cuttingFilesPrice
+    : price >= MIN_PRICE && price <= MAX_PRICE;
+  if (!priceAllowed) {
+    console.error("Price outside allowed range", { modelStateId, price, isFiles });
     return json(400, { error: "This configuration can't be ordered online, please contact us" });
   }
 
@@ -62,6 +73,7 @@ export default async (req) => {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
     const orderNumber = newOrderNumber();
+    const productName = isFiles ? `${product.title}: cutting list and DXF files` : product.title;
     const checkUrl = new URL(
       // Falls back to the product's model when the browser doesn't send a link
       configuratorUrlFrom(body.configuratorUrl) ?? product.shapediverApp.App_URL,
@@ -71,6 +83,7 @@ export default async (req) => {
     const metadata = {
       orderNumber,
       productId: product.id,
+      orderType: isFiles ? "files" : "shelf",
       // Change this on the payment in the Stripe Dashboard to update what the
       // customer sees on the "Track order" page (see netlify/functions/order.mjs)
       orderStatus: "received",
@@ -85,12 +98,12 @@ export default async (req) => {
       line_items: [
         {
           quantity: 1,
-          adjustable_quantity: { enabled: true, minimum: 1, maximum: 10 },
+          ...(!isFiles && { adjustable_quantity: { enabled: true, minimum: 1, maximum: 10 } }),
           price_data: {
             currency: CURRENCY,
             unit_amount: Math.round(price * 100),
             product_data: {
-              name: product.title,
+              name: productName,
               description: details || `Configuration ${modelStateId}`,
               ...(typeof imageUrl === "string" &&
                 imageUrl.startsWith("https://") && { images: [imageUrl] }),
@@ -98,15 +111,17 @@ export default async (req) => {
           },
         },
       ],
-      shipping_address_collection: { allowed_countries: SHIPPING_COUNTRIES },
-      phone_number_collection: { enabled: true },
+      ...(!isFiles && {
+        shipping_address_collection: { allowed_countries: SHIPPING_COUNTRIES },
+        phone_number_collection: { enabled: true },
+      }),
       custom_text: {
         submit: {
-          message: `Your order number is ${orderNumber}. You can track your order at ${new URL(origin).host}/orders with this number and your email.`,
+          message: `${isFiles ? "We will email your cutting list and DXF files to you. " : ""}Your order number is ${orderNumber}. You can track your order at ${new URL(origin).host}/orders with this number and your email.`,
         },
       },
       metadata,
-      payment_intent_data: { metadata, description: `${orderNumber} · ${product.title}` },
+      payment_intent_data: { metadata, description: `${orderNumber} · ${productName}` },
       success_url: `${origin}/order/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/`,
     });

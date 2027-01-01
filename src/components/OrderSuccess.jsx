@@ -20,8 +20,9 @@ const OrderSuccess = () => {
     <div className="max-w-xl mx-4 sm:mx-auto py-16 text-center">
       <h1 className="text-3xl text-ink font-semibold mb-4">Thank you for your order</h1>
       <p className="opacity-70 mb-8">
-        Your payment was successful. We’ll email you a receipt and be in touch about
-        production and delivery of your shelf.
+        Your payment was successful. {order?.isFiles
+          ? "We’ll email your cutting list and DXF files to you."
+          : "We’ll email you a receipt and be in touch about production and delivery of your order."}
         {order?.orderNumber && (
           <>
             {" "}Keep your order number <strong className="text-ink">{order.orderNumber}</strong> to{" "}
