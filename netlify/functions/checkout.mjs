@@ -63,8 +63,8 @@ export default async (req) => {
 
     const orderNumber = newOrderNumber();
     const checkUrl = new URL(
-      // Falls back to the product's first model when the browser doesn't say which was used
-      configuratorUrlFrom(body.configuratorUrl) ?? product.shapediverApp.Weekly_App_URLs[0],
+      // Falls back to the product's model when the browser doesn't send a link
+      configuratorUrlFrom(body.configuratorUrl) ?? product.shapediverApp.App_URL,
     );
     checkUrl.searchParams.set("modelStateId", modelStateId);
     const details = typeof description === "string" ? description.slice(0, 300) : "";
