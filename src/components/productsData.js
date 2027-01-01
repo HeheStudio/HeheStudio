@@ -1,3 +1,4 @@
+// Also read by netlify/functions/checkout.mjs, so keep this file plain JavaScript
 const productsData = [
     {
         id: "custom-shelf",
@@ -9,6 +10,20 @@ const productsData = [
             modelName: "260323 HEHE Custom Shelf",
             checkout: true, // "Add to cart" in the App Builder opens Stripe checkout
         },
+        acceptOrders: true,
+    },
+    {
+        id: "floating-shelf",
+        title: "HEHE Floating Shelf",
+        summary: "A made-to-measure floating shelf with hidden wall fixings. Choose the length, depth, thickness and material in 3D.",
+        mainImage: "/HEHE-Floating-Shelf.png",
+        shapediverApp: {
+            App_URL: "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesign-currentdesigninfo-floating-shelf",
+            modelName: "270109 Floating Shelf",
+            checkout: true,
+        },
+        // The model still has test prices. Change to true once the prices are real.
+        acceptOrders: false,
     },
 ]
 

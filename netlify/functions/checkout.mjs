@@ -1,16 +1,11 @@
 import Stripe from "stripe";
 import { randomInt } from "node:crypto";
+import productsData from "../../src/components/productsData.js";
 
 // Creates a Stripe Checkout for a shelf configured in the ShapeDiver App Builder.
 // The price comes from the App Builder "Add to cart" action in the browser, so it
 // is only checked against MIN_PRICE/MAX_PRICE here. Review each order with the
 // "Check configuration" link saved on the payment before making the shelf.
-
-const PRODUCT_NAME = "HEHE Custom Shelf";
-// Used for the "check configuration" link when the browser doesn't say which
-// App Builder model the customer used
-const CONFIGURATOR_URL =
-  "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesign-currentdesigninfo-custom-shelf";
 
 // The configurator address sent by the browser, if it's a ShapeDiver App Builder one
 const configuratorUrlFrom = (value) => {
@@ -47,6 +42,12 @@ export default async (req) => {
   const body = await req.json().catch(() => ({}));
   const { modelStateId, imageUrl, description } = body;
   const price = Number(body.price);
+  // Pages opened before productId was added don't send one; they only sold the first product
+  const product = productsData.find(({ id }) => id === (body.productId ?? productsData[0].id));
+
+  if (!product?.acceptOrders) {
+    return json(400, { error: "This product can't be ordered online yet, please contact us" });
+  }
 
   if (typeof modelStateId !== "string" || !/^[\w-]{1,100}$/.test(modelStateId)) {
     return json(400, { error: "Missing or invalid configuration" });
@@ -61,11 +62,15 @@ export default async (req) => {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
     const orderNumber = newOrderNumber();
-    const checkUrl = new URL(configuratorUrlFrom(body.configuratorUrl) ?? CONFIGURATOR_URL);
+    const checkUrl = new URL(
+      // Falls back to the product's model when the browser doesn't send a link
+      configuratorUrlFrom(body.configuratorUrl) ?? product.shapediverApp.App_URL,
+    );
     checkUrl.searchParams.set("modelStateId", modelStateId);
     const details = typeof description === "string" ? description.slice(0, 300) : "";
     const metadata = {
       orderNumber,
+      productId: product.id,
       // Change this on the payment in the Stripe Dashboard to update what the
       // customer sees on the "Track order" page (see netlify/functions/order.mjs)
       orderStatus: "received",
@@ -85,7 +90,7 @@ export default async (req) => {
             currency: CURRENCY,
             unit_amount: Math.round(price * 100),
             product_data: {
-              name: PRODUCT_NAME,
+              name: product.title,
               description: details || `Configuration ${modelStateId}`,
               ...(typeof imageUrl === "string" &&
                 imageUrl.startsWith("https://") && { images: [imageUrl] }),
@@ -101,7 +106,7 @@ export default async (req) => {
         },
       },
       metadata,
-      payment_intent_data: { metadata, description: `${orderNumber} · ${PRODUCT_NAME}` },
+      payment_intent_data: { metadata, description: `${orderNumber} · ${product.title}` },
       success_url: `${origin}/order/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/`,
     });
