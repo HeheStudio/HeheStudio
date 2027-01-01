@@ -51,7 +51,9 @@ export default async (req) => {
   // Pages opened before productId was added don't send one; they only sold the first product
   const product = productsData.find(({ id }) => id === (body.productId ?? productsData[0].id));
 
-  if (!product?.acceptOrders) {
+  // Products marked "test" can only be bought with Stripe's test key
+  const testKey = /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? "");
+  if (!product?.acceptOrders || (product.acceptOrders === "test" && !testKey)) {
     return json(400, { error: "This product can't be ordered online yet, please contact us" });
   }
 
@@ -62,7 +64,7 @@ export default async (req) => {
   const isFiles = CUTTING_FILES_TITLE.test(typeof body.title === "string" ? body.title : "");
   const priceAllowed = isFiles
     ? price === product.cuttingFilesPrice
-    : price >= MIN_PRICE && price <= MAX_PRICE;
+    : price >= (product.minPrice ?? MIN_PRICE) && price <= MAX_PRICE;
   if (!priceAllowed) {
     console.error("Price outside allowed range", { modelStateId, price, isFiles });
     return json(400, { error: "This configuration can't be ordered online, please contact us" });

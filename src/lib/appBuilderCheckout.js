@@ -30,7 +30,11 @@ const startCheckout = async (
     }),
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok || !body.url) throw new Error(body.error || "Checkout failed, please try again");
+  if (!res.ok || !body.url) {
+    const error = new Error(body.error || "Checkout failed, please try again");
+    error.stack = error.message; // App Builder shows the stack to the customer
+    throw error;
+  }
 
   window.location.assign(body.url);
   return { id: body.id, successMessage: "Taking you to secure checkout…" };
