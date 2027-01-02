@@ -19,7 +19,8 @@ const MovingProduct = ({ scene, image, alt }) => {
     let last = 0;
 
     const animate = (now) => {
-      view.advance(Math.min((now - last) / 1000, 0.1));
+      // The first frame can be timed slightly before `last`, so never go backwards
+      view.advance(Math.min(Math.max(now - last, 0) / 1000, 0.1));
       last = now;
       view.render();
       frame = requestAnimationFrame(animate);
