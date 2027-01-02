@@ -5,9 +5,8 @@ const productsData = [
         title: "HEHE Custom Shelf",
         summary: "A made-to-measure shelf you design yourself. Set the size, shelves and materials in 3D, and see the price as you go.",
         mainImage: "/models/custom-shelf.webp",
-        // The turning model on the home page: a copy saved from ShapeDiver, so it
-        // doesn't change when the ShapeDiver model does. Angles are in radians.
-        homeModel: { url: "/models/custom-shelf.glb", startAngle: -0.5, tilt: 0.16, floor: true },
+        // The moving shelf on the home page. Its sizes and materials are in src/lib/shelfScenes.js
+        homeScene: "custom-shelf",
         shapediverApp: {
             App_URL: "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesign-currentdesigninfo-custom-shelf",
             modelName: "260323 HEHE Custom Shelf",
@@ -23,7 +22,7 @@ const productsData = [
         title: "HEHE Floating Shelf",
         summary: "A made-to-measure floating shelf with hidden wall fixings. Choose the length, depth, thickness and material in 3D.",
         mainImage: "/models/floating-shelf.webp",
-        homeModel: { url: "/models/floating-shelf.glb", startAngle: -0.45, tilt: 0.28, floor: false },
+        homeScene: "floating-shelf",
         shapediverApp: {
             App_URL: "https://appbuilder.shapediver.com/v1/main/latest/?slug=hehedesign-currentdesigninfo-floating-shelf",
             modelName: "270109 Floating Shelf",

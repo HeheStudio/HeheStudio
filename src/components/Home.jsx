@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import productsData from "./productsData";
-import RotatingModel from "./RotatingModel";
+import MovingProduct from "./MovingProduct";
 
 const steps = [
   { title: "Design", text: "Set the size, shelves and materials in the 3D configurator." },
@@ -12,13 +12,12 @@ const ProductCard = ({ product }) => {
   return (
     <Link
       to={`/products/${product.id}`}
-      className="group block border border-gray-200 rounded-md overflow-hidden transition duration-200 hover:border-ink"
+      className="block border border-gray-200 rounded-md overflow-hidden transition duration-200 hover:border-ink"
     >
-      <RotatingModel model={product.homeModel} image={product.mainImage} alt={product.title} />
+      <MovingProduct scene={product.homeScene} image={product.mainImage} alt={product.title} />
       <div className="p-6 border-t border-gray-200">
         <h3 className="text-2xl text-ink font-semibold mb-2">{product.title}</h3>
-        <p className="opacity-70 leading-relaxed mb-4">{product.summary}</p>
-        <span className="text-rust font-semibold group-hover:underline">Design yours &rarr;</span>
+        <p className="opacity-70 leading-relaxed">{product.summary}</p>
       </div>
     </Link>
   );
@@ -32,15 +31,9 @@ const Home = () => {
         <h1 className="text-4xl md:text-6xl text-ink font-semibold leading-tight mb-6">
           Order custom shelves
         </h1>
-        <p className="text-lg md:text-xl opacity-70 leading-relaxed mb-8">
+        <p className="text-lg md:text-xl opacity-70 leading-relaxed">
           Made-to-measure, set by you.
         </p>
-        <Link
-          to={`/products/${productsData[0].id}`}
-          className="inline-block bg-cream text-ink border-2 border-ink font-semibold px-8 py-3 rounded-md transition duration-200 hover:bg-ink hover:text-cream"
-        >
-          Start designing
-        </Link>
       </section>
 
       {/* Products */}
